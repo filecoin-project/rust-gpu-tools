@@ -60,7 +60,7 @@ jobs:
 
   test_gpu:
     needs: set-msrv
-    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}-test-gpu/env=production/family=g4dn.xlarge+g5.xlarge+g6.xlarge+g6e.xlarge/image=ubuntu24-gpu-x64/spot=capacity-optimized-prioritized/volume=64gb:gp3
+    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}-test-gpu/env=production/family=g4dn.xlarge+g5.xlarge+g6.xlarge+g6e.xlarge/image=ubuntu24-gpu-x64/volume=64gb:gp3
     name: Test on GPU
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
