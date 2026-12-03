@@ -60,28 +60,16 @@ jobs:
 
   test_gpu:
     needs: set-msrv
-    runs-on: ['self-hosted', 'linux', 'x64', 'xlarge+gpu']
+    runs-on: runs-on=${{ github.run_id }}-${{ github.run_attempt }}-test-gpu/env=production/family=g6e.xlarge+g6.xlarge+g5.xlarge+g4dn.xlarge/image=ubuntu24-gpu-x64/volume=64gb:gp3
     name: Test on GPU
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # TODO: Move the driver installation to the AMI.
-      # https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/install-nvidia-driver.html
-      # https://www.nvidia.com/en-us/drivers/
-      - name: Install CUDA drivers
-        run: |
-          curl -L -o nvidia-driver-local-repo-ubuntu2404-570.148.08_1.0-1_amd64.deb https://us.download.nvidia.com/tesla/570.148.08/nvidia-driver-local-repo-ubuntu2404-570.148.08_1.0-1_amd64.deb
-          sudo dpkg -i nvidia-driver-local-repo-ubuntu2404-570.148.08_1.0-1_amd64.deb
-          sudo cp /var/nvidia-driver-local-repo-ubuntu2404-570.148.08/nvidia-driver-local-*-keyring.gpg /usr/share/keyrings/
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes cuda-drivers
-          rm nvidia-driver-local-repo-ubuntu2404-570.148.08_1.0-1_amd64.deb
-      - name: Load NVIDIA kernel modules and verify GPU
-        run: |
-          sudo modprobe nvidia
-          sudo modprobe nvidia-uvm
-          nvidia-smi
+      - name: Verify GPU
+        run: nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
       - name: Install required packages
-        run: sudo apt-get install --no-install-recommends --yes nvidia-cuda-toolkit ocl-icd-opencl-dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes ocl-icd-opencl-dev
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
           toolchain: ${{ needs.set-msrv.outputs.pinned }}
